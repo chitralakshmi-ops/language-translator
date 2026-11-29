@@ -7,8 +7,53 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Language Translator</h1>
-  <p>Stage 1: setup check</p>
+  <main class="app">
+    <header>
+      <h1>Language Translator</h1>
+      <p>Translate short text between 12 languages.</p>
+    </header>
+
+    <!-- Language selection -->
+    <div class="language-bar">
+      <div class="language-field">
+        <label for="source-lang">From</label>
+        <select id="source-lang"></select>
+      </div>
+
+      <button type="button" id="swap-btn" aria-label="Swap languages">Swap</button>
+
+      <div class="language-field">
+        <label for="target-lang">To</label>
+        <select id="target-lang"></select>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <section class="panel panel-input">
+      <label for="input-text">Text to translate</label>
+      <textarea id="input-text" rows="6" placeholder="Type or paste text here"></textarea>
+      <div class="panel-footer">
+        <span id="byte-counter">0 / 500 bytes</span>
+        <button type="button" id="clear-btn">Clear</button>
+      </div>
+    </section>
+
+    <!-- Translate button and status messages -->
+    <div class="actions">
+      <button type="button" id="translate-btn">Translate</button>
+      <p id="loading" hidden>Translating…</p>
+      <p id="error-message" role="alert" hidden></p>
+    </div>
+
+    <!-- Output -->
+    <section class="panel panel-output">
+      <h2 id="output-heading">Translation</h2>
+      <div id="output-text" aria-labelledby="output-heading" aria-live="polite"></div>
+      <div class="panel-footer">
+        <button type="button" id="copy-btn">Copy</button>
+      </div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>
