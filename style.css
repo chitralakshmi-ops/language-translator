@@ -137,3 +137,78 @@ select {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+
+/* ---------- Buttons ---------- */
+button {
+  font: inherit;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#translate-btn {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+#translate-btn:hover:not(:disabled) {
+  background: #265b55;
+}
+
+select {
+  min-height: 2.5rem;
+}
+
+/* ---------- Keyboard focus ---------- */
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Status messages ---------- */
+#loading {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+}
+
+#error-message {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  color: #8f2d22;
+  background: #f8ebe8;
+  border-left: 4px solid #a33a2d;
+  border-radius: var(--radius);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 520px) {
+  .app {
+    padding: 1.25rem 0.75rem 2rem;
+  }
+
+  .language-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #translate-btn {
+    width: 100%;
+  }
+}
