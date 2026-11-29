@@ -33,3 +33,36 @@ function populateLanguages() {
 }
 
 populateLanguages();
+
+const inputText = document.getElementById("input-text");
+const outputText = document.getElementById("output-text");
+const translateBtn = document.getElementById("translate-btn");
+
+// The API can return HTML entities like "&gt;" instead of real characters.
+// A textarea turns them back into normal text without running any code.
+function decodeHtml(text) {
+  const helper = document.createElement("textarea");
+  helper.innerHTML = text;
+  return helper.value;
+}
+
+// ---------- Translation ----------
+async function translateText() {
+  const text = inputText.value;
+  const source = sourceSelect.value;
+  const target = targetSelect.value;
+
+  const url =
+    "https://api.mymemory.translated.net/get" +
+    "?q=" + encodeURIComponent(text) +
+    "&langpair=" + source + "|" + target;
+
+  const response = await fetch(url);
+  const data = await response.json();
+
+  const translated = data.responseData.translatedText;
+  outputText.textContent = decodeHtml(translated).trim();
+}
+
+translateBtn.addEventListener("click", translateText);
+
