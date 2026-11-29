@@ -1,4 +1,139 @@
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --output-bg: #eaf0ed;
+  --text: #1f2421;
+  --text-muted: #5f6763;
+  --border: #d3d1c9;
+  --accent: #2f6f68;
+  --radius: 4px;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 body {
-  background: #f5f5f3;
-  font-family: sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Layout ---------- */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+header {
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.actions {
+  margin: 1rem 0;
+}
+
+/* ---------- Labels and form controls ---------- */
+label,
+h2 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+select {
+  padding: 0.5rem;
+}
+
+/* ---------- Language bar ---------- */
+.language-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.language-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel label,
+.panel h2 {
+  display: block;
+  margin: 0 0 0.5rem;
+}
+
+.panel-input textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  resize: vertical;
+}
+
+.panel-output {
+  background: var(--output-bg);
+  border-left: 4px solid var(--accent);
+}
+
+#output-text {
+  min-height: 9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#output-text:empty::before {
+  content: "The translation will appear here.";
+  color: var(--text-muted);
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+#byte-counter {
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
