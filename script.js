@@ -46,6 +46,24 @@ function decodeHtml(text) {
   return helper.value;
 }
 
+// Cleans up two known quirks in MyMemory's stored data:
+// 1. a leading ">" or ">>" (copied from quoted emails)
+// 2. line breaks in the middle of a one-line sentence
+// "original" is what the user typed, so we never remove things they wrote.
+function cleanTranslation(translated, original) {
+  let result = translated;
+
+  if (!original.trimStart().startsWith(">")) {
+    result = result.replace(/^\s*(>\s*)+/, "");
+  }
+
+  if (!original.includes("\n")) {
+    result = result.replace(/\s*\n\s*/g, " ");
+  }
+
+  return result.trim();
+}
+
 // ---------- Translation ----------
 async function translateText() {
   const text = inputText.value;
@@ -61,7 +79,8 @@ async function translateText() {
   const data = await response.json();
 
   const translated = data.responseData.translatedText;
-  outputText.textContent = decodeHtml(translated).trim();
+  const decoded = decodeHtml(translated);
+  outputText.textContent = cleanTranslation(decoded, text);
 }
 
 translateBtn.addEventListener("click", translateText);
