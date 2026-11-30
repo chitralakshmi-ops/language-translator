@@ -19,6 +19,11 @@ const LANGUAGES = [
 // ---------- Page elements ----------
 const sourceSelect = document.getElementById("source-lang");
 const targetSelect = document.getElementById("target-lang");
+const inputText = document.getElementById("input-text");
+const outputText = document.getElementById("output-text");
+const translateBtn = document.getElementById("translate-btn");
+const loadingMessage = document.getElementById("loading");
+const errorMessage = document.getElementById("error-message");
 
 // ---------- Fill the dropdowns ----------
 function populateLanguages() {
@@ -34,10 +39,7 @@ function populateLanguages() {
 
 populateLanguages();
 
-const inputText = document.getElementById("input-text");
-const outputText = document.getElementById("output-text");
-const translateBtn = document.getElementById("translate-btn");
-
+// ---------- Cleaning the API output ----------
 // The API can return HTML entities like "&gt;" instead of real characters.
 // A textarea turns them back into normal text without running any code.
 function decodeHtml(text) {
@@ -64,24 +66,84 @@ function cleanTranslation(translated, original) {
   return result.trim();
 }
 
+// ---------- Status messages ----------
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = false;
+}
+
+function clearError() {
+  errorMessage.textContent = "";
+  errorMessage.hidden = true;
+}
+
+function setLoading(isLoading) {
+  loadingMessage.hidden = !isLoading;
+  translateBtn.disabled = isLoading;
+}
+
 // ---------- Translation ----------
 async function translateText() {
   const text = inputText.value;
   const source = sourceSelect.value;
   const target = targetSelect.value;
 
-  const url =
-    "https://api.mymemory.translated.net/get" +
-    "?q=" + encodeURIComponent(text) +
-    "&langpair=" + source + "|" + target;
+  clearError();
 
-  const response = await fetch(url);
-  const data = await response.json();
+  // Checks that need no network request (and use none of your quota)
+  if (text.trim() === "") {
+    showError("Enter some text to translate.");
+    return;
+  }
+  if (source === target) {
+    showError("Choose two different languages.");
+    return;
+  }
 
-  const translated = data.responseData.translatedText;
-  const decoded = decodeHtml(translated);
-  outputText.textContent = cleanTranslation(decoded, text);
+  outputText.textContent = "";
+  setLoading(true);
+
+  try {
+    const url =
+      "https://api.mymemory.translated.net/get" +
+      "?q=" + encodeURIComponent(text) +
+      "&langpair=" + source + "|" + target;
+
+    const response = await fetch(url);
+
+    if (response.status === 429) {
+      showError("Too many requests. Please wait a moment and try again.");
+      return;
+    }
+    if (!response.ok) {
+      showError("The translation service had a problem (code " + response.status + "). Try again later.");
+      return;
+    }
+
+    const data = await response.json();
+    const translated = data.responseData && data.responseData.translatedText;
+
+    if (translated && translated.toUpperCase().includes("MYMEMORY WARNING")) {
+      showError("The daily free translation limit has been reached. Please try again tomorrow.");
+      return;
+    }
+    if (Number(data.responseStatus) !== 200) {
+      showError("The translation service could not complete the request (code " + data.responseStatus + ").");
+      return;
+    }
+    if (!translated) {
+      showError("No translation was returned. Try rephrasing your text.");
+      return;
+    }
+
+    const decoded = decodeHtml(translated);
+    outputText.textContent = cleanTranslation(decoded, text);
+  } catch (error) {
+    console.error(error);
+    showError("Couldn't get a response from the translation service. Check your connection and try again.");
+  } finally {
+    setLoading(false);
+  }
 }
 
 translateBtn.addEventListener("click", translateText);
-
