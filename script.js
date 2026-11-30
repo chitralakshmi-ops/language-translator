@@ -1,5 +1,6 @@
 // The API accepts at most 500 bytes of text per request.
 const MAX_BYTES = 500;
+
 // ---------- Language list ----------
 // The one place where languages are defined.
 // "code" is what the API expects, "name" is what the user sees.
@@ -28,6 +29,8 @@ const loadingMessage = document.getElementById("loading");
 const errorMessage = document.getElementById("error-message");
 const byteCounter = document.getElementById("byte-counter");
 const clearBtn = document.getElementById("clear-btn");
+const swapBtn = document.getElementById("swap-btn");
+const copyBtn = document.getElementById("copy-btn");
 
 // ---------- Fill the dropdowns ----------
 function populateLanguages() {
@@ -84,6 +87,8 @@ function clearError() {
 function setLoading(isLoading) {
   loadingMessage.hidden = !isLoading;
   translateBtn.disabled = isLoading;
+  swapBtn.disabled = isLoading;
+  clearBtn.disabled = isLoading;
 }
 
 // ---------- Byte counter ----------
@@ -106,6 +111,47 @@ function clearAll() {
   inputText.focus();
 }
 
+// ---------- Swap ----------
+function swapLanguages() {
+  const translation = outputText.textContent;
+
+  // Swap the two dropdowns
+  const oldSource = sourceSelect.value;
+  sourceSelect.value = targetSelect.value;
+  targetSelect.value = oldSource;
+
+  // If there is a translation, it becomes the new input
+  if (translation !== "") {
+    inputText.value = translation;
+    outputText.textContent = "";
+  }
+
+  clearError();
+  updateByteCounter();
+}
+
+// ---------- Copy ----------
+async function copyTranslation() {
+  const text = outputText.textContent;
+  clearError();
+
+  if (text === "") {
+    showError("There is no translation to copy yet.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = "Copied";
+    setTimeout(() => {
+      copyBtn.textContent = "Copy";
+    }, 1500);
+  } catch (error) {
+    console.error(error);
+    showError("Couldn't copy automatically. Select the text and copy it manually.");
+  }
+}
+
 // ---------- Translation ----------
 async function translateText() {
   const text = inputText.value;
@@ -119,11 +165,13 @@ async function translateText() {
     showError("Enter some text to translate.");
     return;
   }
+
   const bytes = getByteLength(text);
   if (bytes > MAX_BYTES) {
     showError("Your text is " + bytes + " bytes, over the " + MAX_BYTES + "-byte limit. Please shorten it.");
     return;
   }
+
   if (source === target) {
     showError("Choose two different languages.");
     return;
@@ -175,7 +223,11 @@ async function translateText() {
   }
 }
 
+// ---------- Connect buttons to functions ----------
 translateBtn.addEventListener("click", translateText);
 inputText.addEventListener("input", updateByteCounter);
 clearBtn.addEventListener("click", clearAll);
+swapBtn.addEventListener("click", swapLanguages);
+copyBtn.addEventListener("click", copyTranslation);
+
 updateByteCounter();
