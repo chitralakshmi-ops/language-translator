@@ -24,3 +24,4 @@ MyMemory (https://mymemory.translated.net), called directly from the browser wit
 - Some stored entries are answers rather than translations: "where are you??" -> Tamil returned "I am in Bengaluru".
 - Some translations shift meaning slightly (Spanish "train station" -> Korean "subway station").
 - Arabic needs dir="auto" so it aligns to the right edge.
+- Multi-line input is not preserved: two lines ("Good morning" / "Thank you") came back as one line with a trailing comma.
