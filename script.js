@@ -1,3 +1,5 @@
+// The API accepts at most 500 bytes of text per request.
+const MAX_BYTES = 500;
 // ---------- Language list ----------
 // The one place where languages are defined.
 // "code" is what the API expects, "name" is what the user sees.
@@ -24,6 +26,8 @@ const outputText = document.getElementById("output-text");
 const translateBtn = document.getElementById("translate-btn");
 const loadingMessage = document.getElementById("loading");
 const errorMessage = document.getElementById("error-message");
+const byteCounter = document.getElementById("byte-counter");
+const clearBtn = document.getElementById("clear-btn");
 
 // ---------- Fill the dropdowns ----------
 function populateLanguages() {
@@ -82,6 +86,26 @@ function setLoading(isLoading) {
   translateBtn.disabled = isLoading;
 }
 
+// ---------- Byte counter ----------
+function getByteLength(text) {
+  return new TextEncoder().encode(text).length;
+}
+
+function updateByteCounter() {
+  const bytes = getByteLength(inputText.value);
+  byteCounter.textContent = bytes + " / " + MAX_BYTES + " bytes";
+  byteCounter.classList.toggle("over-limit", bytes > MAX_BYTES);
+}
+
+// ---------- Clear ----------
+function clearAll() {
+  inputText.value = "";
+  outputText.textContent = "";
+  clearError();
+  updateByteCounter();
+  inputText.focus();
+}
+
 // ---------- Translation ----------
 async function translateText() {
   const text = inputText.value;
@@ -93,6 +117,11 @@ async function translateText() {
   // Checks that need no network request (and use none of your quota)
   if (text.trim() === "") {
     showError("Enter some text to translate.");
+    return;
+  }
+  const bytes = getByteLength(text);
+  if (bytes > MAX_BYTES) {
+    showError("Your text is " + bytes + " bytes, over the " + MAX_BYTES + "-byte limit. Please shorten it.");
     return;
   }
   if (source === target) {
@@ -147,3 +176,6 @@ async function translateText() {
 }
 
 translateBtn.addEventListener("click", translateText);
+inputText.addEventListener("input", updateByteCounter);
+clearBtn.addEventListener("click", clearAll);
+updateByteCounter();

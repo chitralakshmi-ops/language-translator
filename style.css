@@ -212,3 +212,8 @@ textarea:focus-visible {
     width: 100%;
   }
 }
+/* ---------- Counter over the limit ---------- */
+#byte-counter.over-limit {
+  color: #8f2d22;
+  font-weight: 600;
+}
