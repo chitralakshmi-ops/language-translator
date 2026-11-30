@@ -1,5 +1,5 @@
-// The API accepts at most 500 bytes of text per request.
-const MAX_BYTES = 500;
+// The API rejects queries longer than 500 characters (confirmed by testing).
+const MAX_CHARS = 500;
 
 // ---------- Language list ----------
 // The one place where languages are defined.
@@ -27,7 +27,7 @@ const outputText = document.getElementById("output-text");
 const translateBtn = document.getElementById("translate-btn");
 const loadingMessage = document.getElementById("loading");
 const errorMessage = document.getElementById("error-message");
-const byteCounter = document.getElementById("byte-counter");
+const charCounter = document.getElementById("char-counter");
 const clearBtn = document.getElementById("clear-btn");
 const swapBtn = document.getElementById("swap-btn");
 const copyBtn = document.getElementById("copy-btn");
@@ -91,15 +91,17 @@ function setLoading(isLoading) {
   clearBtn.disabled = isLoading;
 }
 
-// ---------- Byte counter ----------
-function getByteLength(text) {
-  return new TextEncoder().encode(text).length;
+// ---------- Character counter ----------
+// [...text] splits the text into whole characters, so a Tamil or
+// accented letter counts as one.
+function getCharCount(text) {
+  return [...text].length;
 }
 
-function updateByteCounter() {
-  const bytes = getByteLength(inputText.value);
-  byteCounter.textContent = bytes + " / " + MAX_BYTES + " bytes";
-  byteCounter.classList.toggle("over-limit", bytes > MAX_BYTES);
+function updateCharCounter() {
+  const count = getCharCount(inputText.value);
+  charCounter.textContent = count + " / " + MAX_CHARS + " characters";
+  charCounter.classList.toggle("over-limit", count > MAX_CHARS);
 }
 
 // ---------- Clear ----------
@@ -107,7 +109,7 @@ function clearAll() {
   inputText.value = "";
   outputText.textContent = "";
   clearError();
-  updateByteCounter();
+  updateCharCounter();
   inputText.focus();
 }
 
@@ -127,7 +129,7 @@ function swapLanguages() {
   }
 
   clearError();
-  updateByteCounter();
+  updateCharCounter();
 }
 
 // ---------- Copy ----------
@@ -166,9 +168,9 @@ async function translateText() {
     return;
   }
 
-  const bytes = getByteLength(text);
-  if (bytes > MAX_BYTES) {
-    showError("Your text is " + bytes + " bytes, over the " + MAX_BYTES + "-byte limit. Please shorten it.");
+  const charCount = getCharCount(text);
+  if (charCount > MAX_CHARS) {
+    showError("Your text is " + charCount + " characters, over the " + MAX_CHARS + "-character limit. Please shorten it.");
     return;
   }
 
@@ -225,9 +227,9 @@ async function translateText() {
 
 // ---------- Connect buttons to functions ----------
 translateBtn.addEventListener("click", translateText);
-inputText.addEventListener("input", updateByteCounter);
+inputText.addEventListener("input", updateCharCounter);
 clearBtn.addEventListener("click", clearAll);
 swapBtn.addEventListener("click", swapLanguages);
 copyBtn.addEventListener("click", copyTranslation);
 
-updateByteCounter();
+updateCharCounter();

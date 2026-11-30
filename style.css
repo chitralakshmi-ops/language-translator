@@ -133,7 +133,7 @@ select {
   margin-top: 0.75rem;
 }
 
-#byte-counter {
+#char-counter {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
@@ -213,7 +213,7 @@ textarea:focus-visible {
   }
 }
 /* ---------- Counter over the limit ---------- */
-#byte-counter.over-limit {
+#char-counter.over-limit {
   color: #8f2d22;
   font-weight: 600;
 }
