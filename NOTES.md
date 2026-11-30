@@ -11,7 +11,7 @@ MyMemory (https://mymemory.translated.net), called directly from the browser wit
 - Errors can arrive inside an HTTP 200 response (check `responseStatus` in the body).
 - Quota problems can appear as a "MYMEMORY WARNING" message in place of a translation.
 - Output can contain HTML entities (e.g. `&gt;`) and stray whitespace/line breaks.
-- Input limit is 500 bytes per request. Non-Latin scripts use 2-3 bytes per character.
+- Input limit is 500 CHARACTERS per request. The written spec says bytes, but testing showed 500 Tamil characters (1,500 bytes) accepted and 501 characters rejected with "MAX ALLOWED QUERY : 500 CHARS". Not tested: how emoji or rare symbols are counted.
 - No auto-detect: source language must be chosen explicitly.
 - Same-language requests are rejected, so block them in the app.
 
@@ -21,3 +21,6 @@ MyMemory (https://mymemory.translated.net), called directly from the browser wit
 - "Good morning, how are you today?" -> Japanese is consistently wrong; other Japanese sentences worked.
 - Reverse translations sometimes add invented names or drop words.
 - The free quota is anonymous and appears to be per IP, so shared networks share it.
+- Some stored entries are answers rather than translations: "where are you??" -> Tamil returned "I am in Bengaluru".
+- Some translations shift meaning slightly (Spanish "train station" -> Korean "subway station").
+- Arabic needs dir="auto" so it aligns to the right edge.
