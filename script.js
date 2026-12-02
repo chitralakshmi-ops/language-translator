@@ -215,6 +215,15 @@ async function translateText() {
       return;
     }
 
+    // MyMemory's database holds a junk entry that looks like an error message.
+    // It arrives as a normal "successful" translation, so we check for it here.
+    // We skip the check if the user's own text contains these words.
+    const junkPattern = /QUERY LENGTH LIMIT|MAX ALLOWED QUERY/i;
+    if (junkPattern.test(translated) && !junkPattern.test(text)) {
+      showError("The free service returned an invalid result for this text. Try rewording it.");
+      return;
+    }
+
     const decoded = decodeHtml(translated);
     outputText.textContent = cleanTranslation(decoded, text);
   } catch (error) {
